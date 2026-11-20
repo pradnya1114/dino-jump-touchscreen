@@ -473,7 +473,7 @@ export const DinoGame = forwardRef<DinoGameHandle, Props>(function DinoGame(
       ctx.beginPath();
       ctx.arc(bw * 0.86, bh * 0.26, bh * 0.1, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#12082e";
+      ctx.fillStyle = "#07152e";
       ctx.beginPath();
       ctx.arc(bw * 0.88, bh * 0.26, bh * 0.05, 0, Math.PI * 2);
       ctx.fill();

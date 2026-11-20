@@ -41,13 +41,13 @@ export function WelcomeScreen() {
         <div className="grid w-full max-w-6xl items-center gap-6 lg:grid-cols-[1.15fr_1fr]">
           {/* left: title + form */}
           <div className="panel-arcade animate-pop-in rounded-[2rem] p-6 text-center sm:p-10">
-            <p className="text-xs font-bold uppercase tracking-[0.45em] text-cyan-300 neon-cyan sm:text-sm">
+            <p className="text-xs font-bold uppercase tracking-[0.45em] text-blue-300 neon-cyan sm:text-sm">
               ★ ★ ★ ★
             </p>
             <h1 className="font-arcade title-glow mt-3 text-5xl leading-none text-[#ffd23f] sm:text-7xl">
               DINO
               <br />
-              <span className="text-[#3ddc84]">JUMP</span>
+              <span className="text-[#60a5fa]">JUMP</span>
             </h1>
             <p className="mx-auto mt-4 max-w-md text-base text-white/85 sm:text-lg">
               
@@ -78,7 +78,7 @@ export function WelcomeScreen() {
                   if (e.key === "Enter") start();
                 }}
                 key={shake}
-                className={`w-full rounded-2xl border-4 bg-white/95 px-5 py-4 text-center text-2xl font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none ${error ? "border-red-500" : "border-[#1a0b2e] focus:border-[#3ddc84]"
+                className={`w-full rounded-2xl border-4 bg-white/95 px-5 py-4 text-center text-2xl font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none ${error ? "border-red-500" : "border-[#07152e] focus:border-[#2563eb]"
                   } ${error ? "animate-pop-in" : ""}`}
               />
               {name && (
@@ -98,7 +98,7 @@ export function WelcomeScreen() {
 
               <button
                 onClick={start}
-                className="btn-arcade shine relative mt-5 w-full overflow-hidden bg-gradient-to-b from-[#3ddc84] to-[#1d9d57] px-8 py-5 font-arcade text-2xl tracking-wide text-[#0b2b1a] sm:text-3xl"
+                className="btn-arcade shine relative mt-5 w-full overflow-hidden bg-gradient-to-b from-[#60a5fa] to-[#2563eb] px-8 py-5 font-arcade text-2xl tracking-wide text-white sm:text-3xl"
               >
                 ▶ START GAME
               </button>

@@ -68,7 +68,7 @@ function RulesInner() {
                     {r.icon}
                   </span>
                   <h2 className="font-arcade text-sm leading-tight text-[#ffd23f] sm:text-base">
-                    <span className="mr-2 inline-grid h-7 w-7 place-items-center rounded-full bg-[#ffd23f] font-pixel text-[11px] text-[#1a0b2e]">
+                    <span className="mr-2 inline-grid h-7 w-7 place-items-center rounded-full bg-[#ffd23f] font-pixel text-[11px] text-[#07152e]">
                       {i + 1}
                     </span>
                     {r.title}
@@ -118,7 +118,7 @@ function RulesInner() {
 
 export function RulesScreen() {
   return (
-    <Suspense fallback={<div className="grid min-h-screen place-items-center bg-[#0b0620] font-pixel text-sm text-[#ffd23f]">LOADING…</div>}>
+    <Suspense fallback={<div className="grid min-h-screen place-items-center bg-[#07152e] font-pixel text-sm text-[#ffd23f]">LOADING…</div>}>
       <RulesInner />
     </Suspense>
   );

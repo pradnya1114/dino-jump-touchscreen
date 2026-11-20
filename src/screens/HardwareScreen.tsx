@@ -159,10 +159,10 @@ export function HardwareScreen() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-arcade text-xl text-[#ffd23f] sm:text-2xl">2 · ARDUINO SKETCH</h2>
               <div className="flex gap-2">
-                <button onClick={() => void copy(ARDUINO_CODE, "ino")} className="btn-arcade bg-gradient-to-b from-[#22d3ee] to-[#0e7490] px-4 py-2 font-arcade text-xs text-[#04222b]">
+                <button onClick={() => void copy(ARDUINO_CODE, "ino")} className="btn-arcade bg-gradient-to-b from-[#60a5fa] to-[#2563eb] px-4 py-2 font-arcade text-xs text-white">
                   {copied === "ino" ? "✓ COPIED!" : "📋 COPY CODE"}
                 </button>
-                <a href="/arduino/dino_joystick.ino" download className="btn-arcade inline-block bg-gradient-to-b from-[#3ddc84] to-[#1d9d57] px-4 py-2 font-arcade text-xs text-[#0b2b1a]">
+                <a href="/arduino/dino_joystick.ino" download className="btn-arcade inline-block bg-gradient-to-b from-[#ef4444] to-[#b91c1c] px-4 py-2 font-arcade text-xs text-white">
                   ⬇ .INO FILE
                 </a>
               </div>

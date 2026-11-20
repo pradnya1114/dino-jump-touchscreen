@@ -35,9 +35,9 @@ export function BrandLogo({ size = 100 }: { size?: number }) {
         <Image
           src="/images/logo.png"
           alt="Mintlabs"
-          width={6667}
-          height={4292}
-          style={{ width: size * (6667 / 4292), height: size }}
+          width={1437}
+          height={733}
+          style={{ width: size * (1437 / 733), height: size }}
           priority
         />
       </span>

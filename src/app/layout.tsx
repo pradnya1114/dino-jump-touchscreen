@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-[#0b0620] text-white antialiased">
+      <body className="min-h-screen bg-[#07152e] text-white antialiased">
         {children}
       </body>
     </html>
