@@ -58,13 +58,15 @@ export function PageShell({
   bg,
   children,
   overlay = true,
+  scrollable = false,
 }: {
   bg: string;
   children: ReactNode;
   overlay?: boolean;
+  scrollable?: boolean;
 }) {
   return (
-    <div className="relative flex min-h-screen w-full flex-col overflow-hidden">
+    <div className={`relative flex min-h-screen w-full flex-col ${scrollable ? "overflow-y-auto" : "overflow-hidden"}`}>
       {/* background layer */}
       <div
         aria-hidden

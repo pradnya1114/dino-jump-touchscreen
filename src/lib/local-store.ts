@@ -6,7 +6,7 @@
 // Every finished game is written here FIRST, so nothing is lost when the kiosk
 // has no connection. The sync engine (src/lib/sync.ts) copies records to the
 // database whenever it can be reached and pulls the database's records down,
-// so the leaderboard and the Excel export work fully offline.
+// so the leaderboard and the CSV export work fully offline.
 //
 // If the browser refuses on-device storage (some embedded / private modes) the
 // store falls back to memory: the app still works, but only while online.
@@ -16,6 +16,8 @@ export interface KioskRecord {
   /** Unique id of one finished game — also what stops a game being stored twice. */
   gameId: string;
   playerName: string;
+  contactNumber?: string;
+  email?: string;
   score: number;
   jumps: number;
   obstaclesDodged: number;
@@ -40,7 +42,7 @@ export type NewGame = Pick<
   | "durationMs"
   | "topSpeed"
   | "playedAt"
->;
+> & Pick<KioskRecord, "contactNumber" | "email">;
 
 export type StorageBackend = "device" | "memory";
 
@@ -176,6 +178,8 @@ export async function saveGame(game: NewGame): Promise<KioskRecord> {
   const record: KioskRecord = {
     gameId: game.gameId,
     playerName: game.playerName.trim().slice(0, 80) || "Player",
+    contactNumber: (game.contactNumber ?? "").trim().slice(0, 32),
+    email: (game.email ?? "").trim().slice(0, 254),
     score: int(game.score, 9_999_999),
     jumps: int(game.jumps, 100_000),
     obstaclesDodged: int(game.obstaclesDodged, 100_000),

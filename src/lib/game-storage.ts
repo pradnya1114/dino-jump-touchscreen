@@ -3,14 +3,22 @@
 
 export const LS_KEYS = {
   playerName: "dinojump.playerName",
+  playerContact: "dinojump.playerContact",
   bestScore: "dinojump.bestScore",
   lastResult: "dinojump.lastResult",
   muted: "dinojump.muted",
 } as const;
 
+export interface PlayerContact {
+  contactNumber: string;
+  email: string;
+}
+
 export interface LastResult {
   gameId: string;
   playerName: string;
+  contactNumber: string;
+  email: string;
   score: number;
   jumps: number;
   obstaclesDodged: number;
@@ -36,6 +44,43 @@ export function setPlayerName(name: string) {
 export function clearPlayerName() {
   try {
     localStorage.removeItem(LS_KEYS.playerName);
+  } catch {
+    /* kiosk private mode — ignore */
+  }
+}
+
+export function getPlayerContact(): PlayerContact {
+  if (typeof window === "undefined") return { contactNumber: "", email: "" };
+  try {
+    const raw = localStorage.getItem(LS_KEYS.playerContact);
+    if (!raw) return { contactNumber: "", email: "" };
+    const contact = JSON.parse(raw) as Partial<PlayerContact>;
+    return {
+      contactNumber: typeof contact.contactNumber === "string" ? contact.contactNumber : "",
+      email: typeof contact.email === "string" ? contact.email : "",
+    };
+  } catch {
+    return { contactNumber: "", email: "" };
+  }
+}
+
+export function setPlayerContact(contact: PlayerContact) {
+  try {
+    localStorage.setItem(
+      LS_KEYS.playerContact,
+      JSON.stringify({
+        contactNumber: contact.contactNumber.trim(),
+        email: contact.email.trim(),
+      }),
+    );
+  } catch {
+    /* kiosk private mode — ignore */
+  }
+}
+
+export function clearPlayerContact() {
+  try {
+    localStorage.removeItem(LS_KEYS.playerContact);
   } catch {
     /* kiosk private mode — ignore */
   }

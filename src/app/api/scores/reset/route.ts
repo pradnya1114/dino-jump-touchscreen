@@ -44,6 +44,8 @@ export async function POST(req: NextRequest) {
             originalId: r.id,
             gameId: r.gameId,
             playerName: r.playerName,
+            contactNumber: r.contactNumber,
+            email: r.email,
             score: r.score,
             jumps: r.jumps,
             obstaclesDodged: r.obstaclesDodged,

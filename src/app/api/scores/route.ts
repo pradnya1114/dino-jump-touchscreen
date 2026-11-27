@@ -50,6 +50,9 @@ export async function POST(req: NextRequest) {
     const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
     const gameId = typeof body.gameId === "string" ? body.gameId.trim().slice(0, 64) : "";
     const playerName = cleanName(body.playerName);
+    const contactNumber =
+      typeof body.contactNumber === "string" ? body.contactNumber.trim().slice(0, 32) : "";
+    const email = typeof body.email === "string" ? body.email.trim().slice(0, 254) : "";
     const score = toInt(body.score);
     const jumps = toInt(body.jumps, 100000);
     const obstaclesDodged = toInt(body.obstaclesDodged, 100000);
@@ -78,6 +81,8 @@ export async function POST(req: NextRequest) {
       .values({
         gameId,
         playerName,
+        contactNumber,
+        email,
         score,
         jumps,
         obstaclesDodged,

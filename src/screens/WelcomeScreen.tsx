@@ -4,20 +4,31 @@ import { useEffect, useState } from "react";
 import { useNav } from "@/lib/nav";
 import { PageShell } from "@/components/Brand";
 import { AnimatedDino, CactusDeco } from "@/components/AnimatedDino";
-import { clearPlayerName, setPlayerName } from "@/lib/game-storage";
+import {
+  clearPlayerContact,
+  clearPlayerName,
+  setPlayerContact,
+  setPlayerName,
+} from "@/lib/game-storage";
 
 export function WelcomeScreen() {
   const router = useNav();
   const [name, setName] = useState("");
+  const [contactNumber, setContactNumber] = useState("");
+  const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [shake, setShake] = useState(0);
 
-  useEffect(() => clearPlayerName(), []);
+  useEffect(() => {
+    clearPlayerName();
+    clearPlayerContact();
+  }, []);
 
-  const start = () => {
+  const start = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     const clean = name.trim();
     if (!clean) {
-      setError("Please enter your name to play!");
+      setError("Please enter your name.");
       setShake((s) => s + 1);
       return;
     }
@@ -28,11 +39,12 @@ export function WelcomeScreen() {
     }
     setError("");
     setPlayerName(clean);
+    setPlayerContact({ contactNumber, email });
     router.push(`/rules?name=${encodeURIComponent(clean)}`);
   };
 
   return (
-    <PageShell bg="/images/bg-welcome.jpg">
+    <PageShell bg="/images/bg-welcome.jpg" scrollable>
       <div className="flex flex-1 flex-col items-center justify-center px-4 pb-6 sm:px-8">
         {/* marquee */}
         
@@ -53,7 +65,7 @@ export function WelcomeScreen() {
               
             </p>
 
-            <div className="mx-auto mt-7 max-w-md">
+            <form className="mx-auto mt-7 max-w-md" onSubmit={start}>
               <label
                 htmlFor="playerName"
                 className="mb-2 block text-left text-sm font-bold uppercase tracking-[0.25em] text-white/80"
@@ -65,8 +77,9 @@ export function WelcomeScreen() {
                 type="text"
                 value={name}
                 maxLength={24}
-                autoComplete="off"
+                autoComplete="name"
                 autoFocus
+                required
                 placeholder="Enter your name…"
                 // Select all text on focus so a new player can immediately type their name
                 onFocus={(e) => e.target.select()}
@@ -74,22 +87,57 @@ export function WelcomeScreen() {
                   setName(e.target.value);
                   if (error) setError("");
                 }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") start();
-                }}
                 key={shake}
                 className={`w-full rounded-2xl border-4 bg-white/95 px-5 py-4 text-center text-2xl font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none ${error ? "border-red-500" : "border-[#07152e] focus:border-[#2563eb]"
                   } ${error ? "animate-pop-in" : ""}`}
               />
               {name && (
-                <button
-                  type="button"
-                  onClick={() => { setName(""); setError(""); }}
-                  className="mt-1 text-xs font-bold uppercase tracking-widest text-white/50 hover:text-white/80"
-                >
-                  ✕ Clear name (new player)
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setName("");
+                      setError("");
+                    }}
+                    className="mt-1 text-xs font-bold uppercase tracking-widest text-white/50 hover:text-white/80"
+                  >
+                    ✕ Clear name (new player)
+                  </button>
               )}
+              <label
+                  htmlFor="contactNumber"
+                  className="mb-2 mt-4 block text-left text-sm font-bold uppercase tracking-[0.25em] text-white/80"
+              >
+                  Contact number
+              </label>
+              <input
+                  id="contactNumber"
+                  type="tel"
+                  value={contactNumber}
+                  maxLength={32}
+                  autoComplete="tel"
+                  inputMode="tel"
+                  required
+                  placeholder="Enter your contact number"
+                  onChange={(e) => setContactNumber(e.target.value)}
+                  className="w-full rounded-2xl border-4 border-[#07152e] bg-white/95 px-5 py-3 text-center text-lg font-bold text-slate-900 placeholder:text-slate-400 focus:border-[#2563eb] focus:outline-none"
+              />
+              <label
+                  htmlFor="playerEmail"
+                  className="mb-2 mt-4 block text-left text-sm font-bold uppercase tracking-[0.25em] text-white/80"
+              >
+                  Email
+              </label>
+              <input
+                  id="playerEmail"
+                  type="email"
+                  value={email}
+                  maxLength={254}
+                  autoComplete="email"
+                  required
+                  placeholder="Enter your email"
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full rounded-2xl border-4 border-[#07152e] bg-white/95 px-5 py-3 text-center text-lg font-bold text-slate-900 placeholder:text-slate-400 focus:border-[#2563eb] focus:outline-none"
+              />
               {error && (
                 <p className="animate-pop-in mt-2 rounded-xl border-2 border-red-400 bg-red-500/20 px-3 py-2 text-sm font-bold text-red-200">
                   ⚠️ {error}
@@ -97,15 +145,18 @@ export function WelcomeScreen() {
               )}
 
               <button
-                onClick={start}
+                type="submit"
                 className="btn-arcade shine relative mt-5 w-full overflow-hidden bg-gradient-to-b from-[#60a5fa] to-[#2563eb] px-8 py-5 font-arcade text-2xl tracking-wide text-white sm:text-3xl"
               >
                 ▶ START GAME
               </button>
+              <p className="mt-3 text-xs text-white/55">
+                Your details are saved with your game scores and included in the CSV download.
+              </p>
               <p className="animate-blink-soft mt-3 text-xs font-bold uppercase tracking-[0.3em] text-white/60">
                
               </p>
-            </div>
+            </form>
           </div>
 
           {/* right: animated dino scene */}

@@ -19,7 +19,7 @@ import {
 // The device is always written first. Whenever the database can be reached:
 //   1. a reset made on another kiosk is applied here,
 //   2. the database's live records are pulled down (so the leaderboard and the
-//      Excel export are complete even offline),
+//      CSV export are complete even offline),
 //   3. records the database is missing are uploaded (also if it lost them —
 //      the kiosk doubles as a backup),
 //   4. a reset made while offline is applied to the database.
@@ -87,6 +87,8 @@ export function useSyncState(): SyncState {
 interface ServerRecord {
   gameId: string;
   playerName: string;
+  contactNumber?: string | null;
+  email?: string | null;
   score: number;
   jumps: number;
   obstaclesDodged: number;
@@ -178,6 +180,8 @@ async function pullAndMerge(timeoutMs: number): Promise<boolean> {
       updates.push({
         gameId: s.gameId,
         playerName: String(s.playerName ?? "Player"),
+        contactNumber: String(s.contactNumber ?? ""),
+        email: String(s.email ?? ""),
         score: Number(s.score) || 0,
         jumps: Number(s.jumps) || 0,
         obstaclesDodged: Number(s.obstaclesDodged) || 0,
@@ -188,8 +192,16 @@ async function pullAndMerge(timeoutMs: number): Promise<boolean> {
         archived: covered,
         archivedAt: covered ? pendingReset : null,
       });
-    } else if (!mine.synced) {
-      updates.push({ ...mine, synced: true });
+    } else {
+      const contactNumber = String(s.contactNumber ?? mine.contactNumber ?? "");
+      const email = String(s.email ?? mine.email ?? "");
+      if (
+        !mine.synced ||
+        mine.contactNumber !== contactNumber ||
+        mine.email !== email
+      ) {
+        updates.push({ ...mine, contactNumber, email, synced: true });
+      }
     }
   }
 
@@ -226,6 +238,8 @@ async function pushPending(timeoutMs: number): Promise<boolean> {
           records: chunk.map((r) => ({
             gameId: r.gameId,
             playerName: r.playerName,
+            contactNumber: r.contactNumber ?? "",
+            email: r.email ?? "",
             score: r.score,
             jumps: r.jumps,
             obstaclesDodged: r.obstaclesDodged,

@@ -63,6 +63,8 @@ CREATE TABLE game_records (
   id               SERIAL PRIMARY KEY,
   game_id          VARCHAR(64)  NOT NULL UNIQUE,  -- idempotency key
   player_name      VARCHAR(80)  NOT NULL,
+  contact_number   VARCHAR(32),
+  email            VARCHAR(254),
   score            INTEGER      NOT NULL DEFAULT 0,
   jumps            INTEGER      NOT NULL DEFAULT 0,
   obstacles_dodged INTEGER      NOT NULL DEFAULT 0,
@@ -76,6 +78,7 @@ CREATE INDEX idx_game_records_score ON game_records (score DESC);
 CREATE TABLE game_records_archive (
   id SERIAL PRIMARY KEY,  original_id INTEGER NOT NULL,
   game_id VARCHAR(64) NOT NULL,  player_name VARCHAR(80) NOT NULL,
+  contact_number VARCHAR(32),  email VARCHAR(254),
   score INTEGER DEFAULT 0,  jumps INTEGER DEFAULT 0,
   obstacles_dodged INTEGER DEFAULT 0,  duration_ms INTEGER DEFAULT 0,
   top_speed INTEGER DEFAULT 0,  played_at TIMESTAMPTZ NOT NULL,
@@ -223,7 +226,7 @@ export function HardwareScreen() {
                 ["GET", "/api/scores?view=top&limit=10", "Top leaderboard, high → low"],
                 ["GET", "/api/scores?view=all&limit=500", "Every record, newest first"],
                 ["POST", "/api/scores  {gameId, playerName, score…}", "Save 1 game (idempotent)"],
-                ["GET", "/api/scores/export", "Excel .xlsx (All Records + Top 10)"],
+                ["GET", "/api/scores/export", "CSV download (all current scores + contact details)"],
                 ["POST", "/api/scores/reset  {confirm:'RESET'}", "Backup → archive, then clear"],
                 ["GET", "/api/scores/reset", "Live + archived counts"],
                 ["POST", "/api/scores/sync  {records:[…]}", "Upload games saved offline (safe to repeat)"],
@@ -261,8 +264,8 @@ export function HardwareScreen() {
                 <ul className="mt-2 list-disc space-y-1 pl-5">
                   <li>Every finished game is saved <b>on the device first</b>.</li>
                   <li>It is copied to the database as soon as it can be reached — the badge shows how many are still waiting.</li>
-                  <li>The leaderboard, <b>1</b> (Excel) and <b>2</b> (reset) all work offline.</li>
-                  <li>Records still waiting exist only in this browser: don&apos;t clear its site data, and press <b>1</b> to keep an Excel copy.</li>
+                  <li>The leaderboard and <b>1</b> (save + download CSV) work offline; <b>2</b> resets the board.</li>
+                  <li>Records still waiting exist only in this browser: don&apos;t clear its site data, and press <b>1</b> to keep a CSV copy.</li>
                 </ul>
               </div>
             </div>
@@ -280,7 +283,7 @@ export function HardwareScreen() {
                   <li><b>npm run build && npm start</b></li>
                   <li>Open <b>Chrome/Edge</b> fullscreen (F11) at the kiosk URL</li>
                   <li>Flash Nano, plug USB, CONNECT CONTROLLER</li>
-                  <li>Staff: press <b>1</b> = Excel backup, <b>2</b> = reset board</li>
+                  <li>Staff: press <b>1</b> = save CSV in the game folder and download it, <b>2</b> = reset board</li>
                 </ol>
               </div>
               <div className="rounded-2xl border border-white/12 bg-black/30 p-4">

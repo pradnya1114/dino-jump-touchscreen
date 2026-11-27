@@ -1,5 +1,6 @@
 node_modules/
 .next/
+/dino-jump-records.csv
 out/
 build/
 dist/

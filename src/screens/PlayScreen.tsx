@@ -6,12 +6,14 @@ import { DinoGame, type DinoGameHandle, type GamePhase, type GameStats } from "@
 import {
   formatScore,
   getBestScore,
+  getPlayerContact,
   getPlayerName,
   newGameId,
   saveLastResult,
   setBestScore,
 } from "@/lib/game-storage";
-import { saveGame } from "@/lib/local-store";
+import { saveRecordsCsvToGameFolder } from "@/lib/export-csv";
+import { getAllRecords, saveGame } from "@/lib/local-store";
 import { useNav, useQuery } from "@/lib/nav";
 import { isJumpKey } from "@/lib/serial";
 import { syncNow } from "@/lib/sync";
@@ -156,6 +158,7 @@ export function PlayScreen() {
       saveLastResult({
         gameId,
         playerName: name,
+        ...getPlayerContact(),
         score: s.score,
         jumps: s.jumps,
         obstaclesDodged: s.obstaclesDodged,
@@ -171,6 +174,7 @@ export function PlayScreen() {
           await saveGame({
             gameId,
             playerName: name,
+            ...getPlayerContact(),
             score: s.score,
             jumps: s.jumps,
             obstaclesDodged: s.obstaclesDodged,
@@ -178,6 +182,10 @@ export function PlayScreen() {
             topSpeed: s.topSpeed,
             playedAt,
           });
+          const csvSave = await saveRecordsCsvToGameFolder(await getAllRecords());
+          if (!csvSave.folderSaved) {
+            console.error("Could not save the game-folder CSV", csvSave.folderError);
+          }
           // Copied to the database in the background as soon as it can be reached.
           void syncNow();
         } catch (err) {

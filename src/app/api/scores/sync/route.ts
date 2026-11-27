@@ -39,6 +39,8 @@ export async function GET() {
 interface Incoming {
   gameId: string;
   playerName: string;
+  contactNumber: string;
+  email: string;
   score: number;
   jumps: number;
   obstaclesDodged: number;
@@ -73,6 +75,9 @@ export async function POST(req: NextRequest) {
       const row: Incoming = {
         gameId,
         playerName: cleanName(r.playerName) || "Player",
+        contactNumber:
+          typeof r.contactNumber === "string" ? r.contactNumber.trim().slice(0, 32) : "",
+        email: typeof r.email === "string" ? r.email.trim().slice(0, 254) : "",
         score: toInt(r.score),
         jumps: toInt(r.jumps, 100000),
         obstaclesDodged: toInt(r.obstaclesDodged, 100000),
@@ -121,6 +126,8 @@ export async function POST(req: NextRequest) {
               originalId: 0,
               gameId: r.gameId,
               playerName: r.playerName,
+              contactNumber: r.contactNumber,
+              email: r.email,
               score: r.score,
               jumps: r.jumps,
               obstaclesDodged: r.obstaclesDodged,

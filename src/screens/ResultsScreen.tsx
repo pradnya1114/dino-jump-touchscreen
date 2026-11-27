@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { PageShell } from "@/components/Brand";
-import { downloadRecordsWorkbook, warmUpExport } from "@/lib/export-excel";
+import {
+  downloadRecordsCsv,
+  saveRecordsCsvToGameFolder,
+} from "@/lib/export-csv";
 import { formatScore, getBestScore, getLastResult, type LastResult } from "@/lib/game-storage";
 import {
   getAllRecords,
@@ -40,12 +43,34 @@ export function ResultsScreen() {
   // re-read whenever they change — a new game, a sync with the database, a reset.
   useEffect(() => {
     let alive = true;
+    let savingCsv = false;
+    let saveAgain = false;
+    const saveLocalCsv = async () => {
+      saveAgain = true;
+      if (savingCsv) return;
+      savingCsv = true;
+      try {
+        while (saveAgain && alive) {
+          saveAgain = false;
+          const saved = await saveRecordsCsvToGameFolder(await getAllRecords());
+          if (!saved.folderSaved) {
+            throw new Error(saved.folderError ?? "Could not save the CSV.");
+          }
+        }
+      } catch (err) {
+        console.error("Could not automatically save the live-record CSV", err);
+        if (alive) setToast("⚠️ CSV could not be saved to the game folder.");
+      } finally {
+        savingCsv = false;
+      }
+    };
     const load = () => {
       getAllRecords().then(
         (all) => {
           if (!alive) return;
           setRecords(all);
           setStoreError(false);
+          void saveLocalCsv();
         },
         () => {
           if (!alive) return;
@@ -56,8 +81,17 @@ export function ResultsScreen() {
     };
     load();
     const off = onDataChange(load);
-    void syncNow(); // hand over / pick up anything the database has, if it is reachable
-    warmUpExport();
+    void (async () => {
+      const syncResult = await syncNow();
+      if (!syncResult.ok) return;
+      try {
+        const response = await fetch("/api/scores/export", { cache: "no-store" });
+        if (!response.ok) throw new Error(`Server export answered ${response.status}`);
+      } catch (err) {
+        console.error("Could not refresh the game-folder CSV with server records", err);
+        if (alive) setToast("⚠️ Device CSV saved; server records could not be refreshed.");
+      }
+    })();
     return () => {
       alive = false;
       off();
@@ -97,21 +131,21 @@ export function ResultsScreen() {
     setTimeout(() => setToast(null), 3600);
   }, []);
 
-  // ---- KEY 1: save / download ALL data as Excel (works with no connection) ----
-  const downloadExcel = useCallback(async () => {
+  // ---- KEY 1: save / download all current records as CSV ----
+  const downloadCsv = useCallback(async () => {
     if (downloading) return;
     setDownloading(true);
     try {
-      // If the database answers quickly its records are included; never wait long for it.
-      await Promise.race([syncNow(), wait(2500)]);
-      const info = await downloadRecordsWorkbook(await getAllRecords());
+      const info = await downloadRecordsCsv(await getAllRecords());
+      const count = plural(info.records, "live record");
       showToast(
-        `📥 Excel saved — ${plural(info.records, "record")} + Top 10${
-          info.archived > 0 ? ` + ${info.archived} archived` : ""
-        }`,
+        info.folderSaved
+          ? `📥 CSV saved in the game folder and downloaded — ${count}`
+          : `⚠️ CSV downloaded (${count}), but game-folder save failed: ${info.folderError}`,
       );
-    } catch {
-      showToast("⚠️ Excel download failed — try again");
+    } catch (error) {
+      console.error("Could not download the device CSV", error);
+      showToast("⚠️ CSV download failed — try again");
     } finally {
       setDownloading(false);
     }
@@ -153,7 +187,7 @@ export function ResultsScreen() {
       if (tag === "INPUT" || tag === "TEXTAREA") return;
       if (e.code === "Digit1" || e.code === "Numpad1") {
         e.preventDefault();
-        void downloadExcel();
+        void downloadCsv();
       } else if (e.code === "Digit2" || e.code === "Numpad2") {
         e.preventDefault();
         if (!showResetModal) requestReset();
@@ -163,7 +197,7 @@ export function ResultsScreen() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [downloadExcel, requestReset, showResetModal]);
+  }, [downloadCsv, requestReset, showResetModal]);
 
   const status =
     rank === 1
@@ -191,6 +225,9 @@ export function ResultsScreen() {
           <h1 className="font-arcade title-glow text-3xl text-[#ffd23f] sm:text-5xl">🏁 RESULTS 🏁</h1>
           <p className="mt-1 text-xs font-bold uppercase tracking-[0.35em] text-white/70">
             {plural(total, "game")} recorded · saved on this device
+          </p>
+          <p className="mt-1 text-xs font-bold uppercase tracking-widest text-cyan-200/80">
+            Press 1 to download the CSV
           </p>
           {storeError && (
             <p className="mt-2 rounded-xl border-2 border-red-400 bg-red-500/20 px-3 py-1.5 text-xs font-bold text-red-200">
@@ -342,7 +379,8 @@ export function ResultsScreen() {
             </p>
             <div className="mt-3 rounded-xl border border-emerald-300/30 bg-emerald-400/10 px-3 py-2 text-xs font-bold text-emerald-200">
               🛡️ Safe: cleared records stay on this device, in the database archive, and in the
-              Excel file (sheet &quot;Archive&quot;).
+              Only current records appear in the live CSV; cleared records remain in the device and
+              database archive backups.
             </div>
             {resetMsg && (
               <p className="mt-3 rounded-xl bg-white/10 px-3 py-2 text-xs font-bold text-white">{resetMsg}</p>
